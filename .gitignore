@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+node_modules/
+lan-pilot/recordings/
+lan-pilot/*.local.json
+*.log
+.DS_Store

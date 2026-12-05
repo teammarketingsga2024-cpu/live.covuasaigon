@@ -1,0 +1,17 @@
+CVSG LIVE V3.0 - PILOT - RENDER + SUPABASE
+=========================================
+1. Giai nen ZIP. Cai Node.js 22 LTS neu chua co.
+2. Chay START-WEB-DEMO.bat. Mo URL tren terminal.
+   Admin: admin@example.test; mat khau hien trong terminal.
+   Parent: parent@example.test (cung mat khau demo).
+3. Muon thu camera: cai FFmpeg ho tro SRT, chay CHECK-MAY.bat,
+   sau do START-LAN.bat. Chon Wi-Fi, so camera, thu Video thu.
+4. Muon deploy: doc README.md muc 3. Tao Supabase rieng,
+   GitHub Private, Render Web Service. Khong dung Vercel.
+5. Web Admin > May chu Agent: tao khoa dung cum 1-8.
+   Chay START-CLOUD-AGENT.bat, nhap URL, Event ID, token,
+   cum va so cong camera. Ghep Larix bang QR cung Wi-Fi.
+6. Phat Internet can Cloudflare Stream va cau hinh rieng:
+   README.md muc 5. Chua kiem thu voi Cloudflare that.
+7. Chi thu vat mau, khong dung hinh anh tre em that.
+   Doc TEST-RESULTS.md truoc khi su dung.

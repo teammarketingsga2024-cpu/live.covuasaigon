@@ -1,0 +1,23 @@
+import crypto from 'node:crypto';
+import {fail,hash,demoEvent} from './model.mjs';
+export class SupabaseStore{
+ constructor(env){this.base=(env.SUPABASE_URL||'').replace(/\/$/,'');this.pub=env.SUPABASE_PUBLISHABLE_KEY||'';this.key=env.SUPABASE_SERVER_KEY||'';if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(this.base)||!this.pub||!this.key||this.pub===this.key)throw Error('Set SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and SUPABASE_SERVER_KEY.');}
+ async call(path,headers={},opts={}){let r;try{r=await fetch(this.base+path,{...opts,headers:{'content-type':'application/json',...headers,...opts.headers},signal:AbortSignal.timeout(12000)})}catch{fail(503,'Không thể kết nối Supabase. Kiểm tra cấu hình và trạng thái dịch vụ.')}const raw=await r.text();let v;try{v=raw?JSON.parse(raw):null}catch{v=null}if(!r.ok){if(path.startsWith('/auth/')&&[400,401,403,422].includes(r.status))fail(401,'Đăng nhập không hợp lệ hoặc phiên hết hạn.');if(r.status===409)fail(409,'Dữ liệu đã tồn tại hoặc có liên kết.');console.error('Supabase operation failed:',path.split('?')[0],r.status,v?.code||'');fail(r.status===429?429:503,'Không thể xử lý dữ liệu Supabase. Kiểm tra cấu hình và SQL.')}return v}
+ async login(email,password){return this.call('/auth/v1/token?grant_type=password',{apikey:this.pub},{method:'POST',body:JSON.stringify({email,password})})}
+ async user(t){const u=await this.call('/auth/v1/user',{apikey:this.pub,Authorization:`Bearer ${t}`});return u.id}
+ async request(t,method,filters={},body,opts={}){const q=new URLSearchParams();for(const [k,v] of Object.entries(filters))q.set(k,'eq.'+v);if(opts.order)q.set('order',opts.order);if(opts.limit)q.set('limit',String(opts.limit));if(opts.upsert)q.set('on_conflict',opts.upsert);const h={apikey:this.key,Prefer:'return=representation'+(opts.upsert?',resolution=merge-duplicates':'')};if(this.key.split('.').length===3)h.Authorization='Bearer '+this.key;return this.call('/rest/v1/cvsg_'+t+'?'+q,h,{method,...(body===undefined?{}:{body:JSON.stringify(body)})});}
+ get(t,f={},o={}){return this.request(t,'GET',f,undefined,o)}
+ post(t,b,o={}){return this.request(t,'POST',{},b,o)}
+ patch(t,f,b){return this.request(t,'PATCH',f,b)}
+ del(t,f){return this.request(t,'DELETE',f)}
+}
+export const DEMO_EVENT='11111111-1111-4111-8111-111111111111',DEMO_ADMIN='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',DEMO_PARENT='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',DEMO_OPERATOR='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+export class MemoryStore{constructor(){this.data={profiles:[{user_id:DEMO_ADMIN,role:'admin',display_name:'Admin mẫu',enabled:true},{user_id:DEMO_PARENT,role:'parent',display_name:'Phụ huynh mẫu',enabled:true},{user_id:DEMO_OPERATOR,role:'operator',display_name:'Kỹ thuật mẫu',enabled:true}],events:[{id:DEMO_EVENT,version:1,data:demoEvent(),updated_at:new Date().toISOString()}],grants:[{event_id:DEMO_EVENT,user_id:DEMO_PARENT,student_id:'P001'},{event_id:DEMO_EVENT,user_id:DEMO_OPERATOR,student_id:''}],agents:[],commands:[],audit:[]};this.sessions=new Map();this.password=crypto.randomBytes(9).toString('hex')}
+ async login(email,pw){const id=({'admin@example.test':DEMO_ADMIN,'parent@example.test':DEMO_PARENT,'operator@example.test':DEMO_OPERATOR})[email];if(!id||pw!==this.password)fail(401,'Mã demo không đúng.');const t=crypto.randomBytes(32).toString('hex');this.sessions.set(t,id);return {access_token:t,expires_in:3600}}
+ async user(t){const id=this.sessions.get(t);if(!id)fail(401,'Phiên hết hạn.');return id}
+ match(x,f){return Object.entries(f).every(([k,v])=>String(x[k])===String(v))}
+ async get(t,f={},o={}){let rows=this.data[t].filter(x=>this.match(x,f));if(o.order){const [k,dir]=o.order.split('.');rows.sort((a,b)=>String(a[k]).localeCompare(String(b[k]))*(dir==='desc'?-1:1))}return structuredClone(rows.slice(0,o.limit||rows.length))}
+ async post(t,b,o={}){const arr=Array.isArray(b)?b:[b];const rows=arr.map(x=>{let r={...structuredClone(x)};if(['events','commands','audit'].includes(t)){r.id??=crypto.randomUUID();r.created_at??=new Date().toISOString()}if(t==='events'){r.version??=1;r.updated_at??=new Date().toISOString()}if(t==='commands'){r.state??='queued';r.expires_at??=new Date(Date.now()+120000).toISOString()}if(o.upsert){const keys=o.upsert.split(',');const old=this.data[t].find(y=>keys.every(k=>y[k]===r[k]));if(old){Object.assign(old,r);return old}}this.data[t].push(r);return r});return structuredClone(rows)}
+ async patch(t,f,b){const rows=this.data[t].filter(x=>this.match(x,f));for(const r of rows)Object.assign(r,structuredClone(b));return structuredClone(rows)}
+ async del(t,f){const rows=this.data[t].filter(x=>this.match(x,f));this.data[t]=this.data[t].filter(x=>!this.match(x,f));return structuredClone(rows)}
+}
