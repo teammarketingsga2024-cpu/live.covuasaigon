@@ -16,3 +16,5 @@ services:
         sync: false
       - key: SUPABASE_SERVER_KEY
         sync: false
+      - key: APP_ORIGIN
+        sync: false
