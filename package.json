@@ -1,1 +1,1 @@
-{"name":"cvsg-live","version":"3.0.0","private":true,"type":"module","engines":{"node":">=22 <25"},"scripts":{"start":"node web/server.mjs","build":"node scripts-check.mjs","test":"node --test tests/*.test.mjs","demo":"node web/server.mjs --demo"}}
+{"name":"cvsg-live","version":"3.0.0","private":true,"type":"module","engines":{"node":">=22 <25"},"scripts":{"start":"node web/server.mjs","build":"node scripts-check.mjs","test":"node --test tests/*.test.mjs","demo":"node web/server.mjs --demo","start:local":"node --env-file=.env web/server.mjs"}}

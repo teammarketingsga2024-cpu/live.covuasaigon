@@ -124,6 +124,9 @@ Chỉ thử bằng vật mẫu. Chưa kiểm thử end-to-end trên Supabase/Ren
 npm ci
 npm run build
 npm test
+# Chạy cục bộ với Supabase thật (đọc .env, không commit .env). Khi chạy trên http://localhost,
+# đặt APP_ORIGIN=http://localhost:10000 trong biến môi trường của phiên terminal:
+npm run start:local
 # Có FFmpeg + ffprobe hỗ trợ SRT và libx264:
 node tests/integration.mjs
 node tests/multi-agent-media.mjs
