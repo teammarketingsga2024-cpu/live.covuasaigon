@@ -1,4 +1,4 @@
-CVSG LIVE V3.0 - PILOT - RENDER + SUPABASE
+CVSG LIVE V3.1 - PILOT - RENDER + SUPABASE
 =========================================
 1. Giai nen ZIP. Cai Node.js 22 LTS neu chua co.
 2. Chay START-WEB-DEMO.bat. Mo URL tren terminal.

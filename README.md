@@ -1,4 +1,4 @@
-# CVSG Live V3.0 — Render + Supabase · Wireless First
+# CVSG Live V3.1 — Render + Supabase · Wireless First
 
 **Bản thử nghiệm kỹ thuật (pilot), chưa phát hành production.** Không AI, không Vercel. Một website với Admin và phụ huynh, mã nguồn Node.js, Agent FFmpeg nhận video H.264/SRT qua Wi-Fi. V3 thêm 1–128 vị trí camera/sự kiện, 8 cụm Agent, bộ đệm phát trễ và tích hợp Cloudflare Stream thử nghiệm. Chỉ dùng kỳ thủ giả và vật mẫu; chưa sử dụng hình ảnh trẻ em thật.
 
@@ -72,7 +72,7 @@ APP_ORIGIN=https://YOUR-SERVICE.onrender.com
 NODE_VERSION=22.16.0
 ```
 
-`APP_ORIGIN` phải là URL HTTPS thật, không có slash cuối, không được chứa path. Sau khi gắn tên miền `live.covuasaigon.edu.vn`, đổi APP_ORIGIN sang tên miền này rồi redeploy, đồng thời sửa Cloudflare allowedOrigins nếu dùng. Không tự khai port sai: Render cấp PORT. `GET /api/health` trả version 3.0.0 và mode supabase khi web đã khởi động; đây là kiểm tra process, không chứng minh Supabase đã kết nối. Thử đăng nhập và tạo sự kiện để xác nhận DB thật. Render Free có thể ngủ; dùng một instance trong bản pilot vì ảnh tạm và khóa tuần tự cấu hình stream nằm trong RAM. Không bật nhiều replica khi chưa nâng kiến trúc.
+`APP_ORIGIN` phải là URL HTTPS thật, không có slash cuối, không được chứa path. Sau khi gắn tên miền `live.covuasaigon.edu.vn`, đổi APP_ORIGIN sang tên miền này rồi redeploy, đồng thời sửa Cloudflare allowedOrigins nếu dùng. Không tự khai port sai: Render cấp PORT. `GET /api/health` trả version 3.1.0 và mode supabase khi web đã khởi động; đây là kiểm tra process, không chứng minh Supabase đã kết nối. Thử đăng nhập và tạo sự kiện để xác nhận DB thật. Render Free có thể ngủ; dùng một instance trong bản pilot vì ảnh tạm và khóa tuần tự cấu hình stream nằm trong RAM. Không bật nhiều replica khi chưa nâng kiến trúc.
 
 ## 4. Kết nối Agent với web Admin
 
@@ -124,13 +124,15 @@ Chỉ thử bằng vật mẫu. Chưa kiểm thử end-to-end trên Supabase/Ren
 npm ci
 npm run build
 npm test
-# Chạy cục bộ với Supabase thật (đọc .env, không commit .env). Khi chạy trên http://localhost,
-# đặt APP_ORIGIN=http://localhost:10000 trong biến môi trường của phiên terminal:
-npm run start:local
 # Có FFmpeg + ffprobe hỗ trợ SRT và libx264:
 node tests/integration.mjs
 node tests/multi-agent-media.mjs
 node tests/relay-media.mjs
 ```
 
-`tests/browser-offline.py` cần Python Playwright + Chromium; dùng API fixture để kiểm thử UI. `tests/browser.py` là smoke test tùy chọn với server thật, chưa chạy thành công trong môi trường trình duyệt bị hạn chế localhost ở các bản trước. `qa/` chứa log test V3. `TEST-RESULTS.md` mô tả rõ mức kiểm chứng. Mã nguồn không cần npm package bên ngoài; QR vendor có license kèm. V3 kế thừa V2.2, thay giới hạn camera, kiến trúc nhiều Agent, cloud relay và giao diện. Không có server Cloud/điện thoại thật được tạo hoặc deploy thay cho bạn.
+`tests/browser-offline.py` cần Python Playwright + Chromium; dùng API fixture để kiểm thử UI. `tests/browser.py` là smoke test tùy chọn với server thật, chưa chạy thành công trong môi trường trình duyệt bị hạn chế localhost ở các bản trước. Kết quả test V3 xem trong `TEST-RESULTS.md`; bản ZIP đầy đủ không kèm log cũ. `TEST-RESULTS.md` mô tả rõ mức kiểm chứng. Mã nguồn không cần npm package bên ngoài; QR vendor có license kèm. V3 kế thừa V2.2, thay giới hạn camera, kiến trúc nhiều Agent, cloud relay và giao diện. Không có server Cloud/điện thoại thật được tạo hoặc deploy thay cho bạn.
+
+
+## Cập nhật V3.1
+
+Nếu dùng bản ZIP đầy đủ, xem [HUONG-DAN-GHI-DE.md](HUONG-DAN-GHI-DE.md). Xem [V3.1-UPDATE.md](V3.1-UPDATE.md) để nâng cấp, ghép nối QR tự động và kiểm thử. Chạy cục bộ với Supabase bằng `npm run start:local` (đọc `.env`). Giữ nguyên cấu hình Render, dữ liệu và khóa.
