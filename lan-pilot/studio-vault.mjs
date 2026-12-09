@@ -1,0 +1,9 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import crypto from 'node:crypto';
+import {spawnSync} from 'node:child_process';
+const enc="$ErrorActionPreference='Stop'; $s=[Console]::In.ReadToEnd(); $v=ConvertTo-SecureString -String $s -AsPlainText -Force; [Console]::Write((ConvertFrom-SecureString $v))";
+const dec="$ErrorActionPreference='Stop'; $s=[Console]::In.ReadToEnd(); $v=ConvertTo-SecureString $s; $b=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($v); try {[Console]::Write([Runtime.InteropServices.Marshal]::PtrToStringBSTR($b))} finally {[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b)}";
+function dpapi(script,input){const r=spawnSync('powershell.exe',['-NoLogo','-NoProfile','-NonInteractive','-Command',script],{input,encoding:'utf8',windowsHide:true,timeout:15000,maxBuffer:1024*1024});if(r.status!==0||r.error||!r.stdout.trim())throw Error('Không thể truy cập kho cấu hình Windows DPAPI');return r.stdout.trim()}
+export function createVault(dir=path.join(process.env.LOCALAPPDATA||path.join(os.homedir(),'.local','share'),'CVSG-Live-Studio')){const file=path.join(dir,'profile.dat');const win=process.platform==='win32';return {load(){if(!fs.existsSync(file))return null;const raw=fs.readFileSync(file,'utf8');if(raw.length>512000)throw Error('Kho cấu hình quá lớn');const encoded=win?dpapi(dec,raw):raw;return JSON.parse(Buffer.from(encoded,'base64').toString('utf8'))},save(profile){fs.mkdirSync(dir,{recursive:true,mode:0o700});const value=Buffer.from(JSON.stringify(profile)).toString('base64'),encoded=win?dpapi(enc,value):value,tmp=path.join(dir,'tmp-'+crypto.randomBytes(8).toString('hex'));try{fs.writeFileSync(tmp,encoded,{mode:0o600,flag:'wx'});fs.renameSync(tmp,file)}finally{try{fs.unlinkSync(tmp)}catch{}}},clear(){fs.rmSync(file,{force:true})}}}

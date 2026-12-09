@@ -1,17 +1,15 @@
-CVSG LIVE V3.1 - PILOT - RENDER + SUPABASE
-=========================================
-1. Giai nen ZIP. Cai Node.js 22 LTS neu chua co.
-2. Chay START-WEB-DEMO.bat. Mo URL tren terminal.
-   Admin: admin@example.test; mat khau hien trong terminal.
-   Parent: parent@example.test (cung mat khau demo).
-3. Muon thu camera: cai FFmpeg ho tro SRT, chay CHECK-MAY.bat,
-   sau do START-LAN.bat. Chon Wi-Fi, so camera, thu Video thu.
-4. Muon deploy: doc README.md muc 3. Tao Supabase rieng,
-   GitHub Private, Render Web Service. Khong dung Vercel.
-5. Web Admin > May chu Agent: tao khoa dung cum 1-8.
-   Chay START-CLOUD-AGENT.bat, nhap URL, Event ID, token,
-   cum va so cong camera. Ghep Larix bang QR cung Wi-Fi.
-6. Phat Internet can Cloudflare Stream va cau hinh rieng:
-   README.md muc 5. Chua kiem thu voi Cloudflare that.
-7. Chi thu vat mau, khong dung hinh anh tre em that.
-   Doc TEST-RESULTS.md truoc khi su dung.
+CVSG LIVE STUDIO V4.0 - QUICK CONNECT - PILOT
+===========================================
+1. Doc HUONG-DAN-GHI-DE.md. Sao luu thu muc V3, dung Agent cu.
+2. Giai nen ghi de vao thu muc V3, npm ci, npm run build, npm test.
+3. Push nhanh V4 rieng, deploy Render nhanh V4. Kiem tra /api/health 4.0.0.
+   Giu nguyen Supabase, .env, APP_ORIGIN; khong chay lai SQL.
+4. Admin > May chu Agent > Tao / thay khoa cum > Sao chep cau hinh Studio.
+5. Nhan dup CVSG-LIVE-STUDIO.vbs (hoac START-STUDIO.bat neu WSH bi chan).
+   Dan cau hinh, chon Wi-Fi, Luu va khoi dong.
+6. Them CAM > quet QR > nhan cau hinh > mo Larix > bam phat.
+   Lan sau chi mo Studio va bat Larix neu mang va khoa khong doi.
+7. Dung Studio / Thoat truoc khi cap nhat. Khong chay Agent cu song song.
+8. Chi thu vat mau, mang Private, khong mo port ra Internet.
+   Live LAN khong phai phat Internet. Admin live test 1 CAM/120 giay.
+   Phat chinh thuc can Cloudflare Stream. Xem V4.0-TEST-RESULTS.md.

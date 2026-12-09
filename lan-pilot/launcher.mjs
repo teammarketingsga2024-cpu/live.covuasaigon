@@ -8,7 +8,7 @@ const f=process.env.FFMPEG_PATH||'ffmpeg';
 if(+process.versions.node.split('.')[0]<22){console.error('Install Node.js 22 or newer.');process.exit(1)}
 const check=spawnSync(f,['-hide_banner','-protocols'],{encoding:'utf8',timeout:10000,windowsHide:true});
 if(check.status!==0||!/^\s*srt\s*$/m.test(check.stdout||'')){console.error('FFmpeg with SRT not found. See README.md.');process.exit(1)}
-console.log('\nCVSG LIVE 3.1 - WIFI SETUP\nChoose the network adapter connected to your camera Wi-Fi.');
+console.log('\nCVSG LIVE 4.0 - WIFI SETUP\nChoose the network adapter connected to your camera Wi-Fi.');
 ips.forEach((a,i)=>console.log(`${i+1}. ${a.name} - ${a.ip}`));console.log('0. Test on this computer only (no phone connection)');
 let selected;while(selected===undefined){const raw=(await rl.question('Select number: ')).trim();if(/^\d+$/.test(raw)){const n=Number(raw);if(n>=0&&n<=ips.length)selected=n===0?'127.0.0.1':ips[n-1].ip}if(selected===undefined)console.log('Invalid number. Try again.')}
 const count=process.env.CVSG_CAMERA_COUNT||((await rl.question('Camera count 1-16 [4]: ')).trim()||'4');if(!/^([1-9]|1[0-6])$/.test(count)){console.error('Invalid camera count');process.exit(1)}rl.close();const port=8787;const result=spawn(process.execPath,['server.mjs'],{cwd:new URL('.',import.meta.url),env:{...process.env,CVSG_IP:selected,CVSG_PORT:String(port),CVSG_CAMERA_COUNT:count},stdio:'inherit',windowsHide:false});

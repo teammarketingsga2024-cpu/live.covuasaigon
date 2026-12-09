@@ -1,6 +1,10 @@
-# CVSG Live V3.1 — Render + Supabase · Wireless First
+# CVSG Live Studio V4.0 — Quick Connect · Render + Supabase
 
 **Bản thử nghiệm kỹ thuật (pilot), chưa phát hành production.** Không AI, không Vercel. Một website với Admin và phụ huynh, mã nguồn Node.js, Agent FFmpeg nhận video H.264/SRT qua Wi-Fi. V3 thêm 1–128 vị trí camera/sự kiện, 8 cụm Agent, bộ đệm phát trễ và tích hợp Cloudflare Stream thử nghiệm. Chỉ dùng kỳ thủ giả và vật mẫu; chưa sử dụng hình ảnh trẻ em thật.
+
+## 0. Quy trình mới V4.0 (ưu tiên)
+
+Đọc **[HUONG-DAN-GHI-DE.md](HUONG-DAN-GHI-DE.md)** để cập nhật, deploy và sử dụng Studio mới. Web V4 → Máy chủ Agent → Sao chép cấu hình Studio; chạy `CVSG-LIVE-STUDIO.vbs` một lần trên laptop, dán cấu hình, chọn mạng, lưu và khởi động. Sau đó **Thêm CAM → quét QR → nhận cấu hình trong Larix → bấm phát → video LAN**. Hồ sơ và khóa camera được lưu ngoài repo (DPAPI Windows); lần sau mở Studio tự nạp cấu hình. Cần web V4, không cần thay schema Supabase. Không dùng thêm `START-CLOUD-AGENT.bat` khi Studio đang chạy. Các mục sau mô tả chế độ thủ công cũ và triển khai hệ thống, vẫn được giữ để tương thích. Chỉ kiểm thử vật mẫu.
 
 ## 1. Chạy nhanh trên Windows
 
@@ -72,7 +76,7 @@ APP_ORIGIN=https://YOUR-SERVICE.onrender.com
 NODE_VERSION=22.16.0
 ```
 
-`APP_ORIGIN` phải là URL HTTPS thật, không có slash cuối, không được chứa path. Sau khi gắn tên miền `live.covuasaigon.edu.vn`, đổi APP_ORIGIN sang tên miền này rồi redeploy, đồng thời sửa Cloudflare allowedOrigins nếu dùng. Không tự khai port sai: Render cấp PORT. `GET /api/health` trả version 3.1.0 và mode supabase khi web đã khởi động; đây là kiểm tra process, không chứng minh Supabase đã kết nối. Thử đăng nhập và tạo sự kiện để xác nhận DB thật. Render Free có thể ngủ; dùng một instance trong bản pilot vì ảnh tạm và khóa tuần tự cấu hình stream nằm trong RAM. Không bật nhiều replica khi chưa nâng kiến trúc.
+`APP_ORIGIN` phải là URL HTTPS thật, không có slash cuối, không được chứa path. Sau khi gắn tên miền `live.covuasaigon.edu.vn`, đổi APP_ORIGIN sang tên miền này rồi redeploy, đồng thời sửa Cloudflare allowedOrigins nếu dùng. Không tự khai port sai: Render cấp PORT. `GET /api/health` trả version 4.0.0 và mode supabase khi web đã khởi động; đây là kiểm tra process, không chứng minh Supabase đã kết nối. Thử đăng nhập và tạo sự kiện để xác nhận DB thật. Render Free có thể ngủ; dùng một instance trong bản pilot vì ảnh tạm và khóa tuần tự cấu hình stream nằm trong RAM. Không bật nhiều replica khi chưa nâng kiến trúc.
 
 ## 4. Kết nối Agent với web Admin
 
@@ -136,3 +140,7 @@ node tests/relay-media.mjs
 ## Cập nhật V3.1
 
 Nếu dùng bản ZIP đầy đủ, xem [HUONG-DAN-GHI-DE.md](HUONG-DAN-GHI-DE.md). Xem [V3.1-UPDATE.md](V3.1-UPDATE.md) để nâng cấp, ghép nối QR tự động và kiểm thử. Chạy cục bộ với Supabase bằng `npm run start:local` (đọc `.env`). Giữ nguyên cấu hình Render, dữ liệu và khóa.
+
+## Cập nhật V3.2 — Kiểm thử live Internet
+
+Xem [HUONG-DAN-GHI-DE.md](HUONG-DAN-GHI-DE.md) và [V3.2-TEST-RESULTS.md](V3.2-TEST-RESULTS.md). Bản này bổ sung phiên kiểm thử video H.264/fMP4 qua Render riêng cho Admin, 1 camera/instance, tối đa 2 phút, chỉ sự kiện đang chuẩn bị và vật mẫu, không lưu video. Không thay đổi database hoặc luồng phát Cloudflare cho phụ huynh. Cần Web và Agent V3.2 trở lên (V4 tương thích). Phân biệt video mẫu FFmpeg và nguồn SRT ngoài. Không dùng chức năng kiểm thử để quay người hay phát giải đấu.
