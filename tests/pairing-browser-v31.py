@@ -71,7 +71,7 @@ try:
             page.add_script_tag(content='''Object.defineProperty(history,'replaceState',{value:()=>{}});window.fetch=async(url,opts={})=>{const r=await window.qaFetch(url,{method:opts.method||'GET',body:opts.body??null});return new Response(r.body,{status:r.status,headers:{'Content-Type':r.type}})};const orig=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{get:orig.get,set(v){if(typeof v==='string'&&v.startsWith('/api/')){this.dataset.qaSrc=v;window.qaFetch(v,{method:'GET',body:null}).then(r=>{if(r.status===200){orig.set.call(this,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(r.body))}else this.dispatchEvent(new Event('error'))});}else orig.set.call(this,v)}});''')
             page.add_script_tag(content=app,type='module')
             page.locator('input[name=email]').fill('admin@example.test');page.locator('input[name=password]').fill(password)
-            page.get_by_role('button',name='Đăng nhập').click();page.get_by_role('heading',name='Trung tâm phát sóng').wait_for(timeout=10000)
+            page.get_by_role('button',name='Đăng nhập').click();page.get_by_role('heading',name='Studio · giám sát từ xa').wait_for(timeout=10000)
             return page
         def pair(page,id=1):page.locator(f'[data-action="cmd:pair:{id}"]').click();expect(page.locator('#modal')).to_be_visible();expect(page.locator('#pair-message')).to_be_visible()
         def phase(page,name):expect(page.locator('#pair-message')).to_have_attribute('data-phase',name,timeout=15000)

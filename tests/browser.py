@@ -17,7 +17,7 @@ try:
         page=browser.new_page(viewport={'width':1440,'height':1000})
         errors=[];page.on('pageerror',lambda error: errors.append(str(error)))
         page.goto(base,wait_until='domcontentloaded',timeout=10000)
-        page.locator('input[name=email]').fill('admin@example.test');page.locator('input[name=password]').fill(password);page.get_by_role('button',name='Đăng nhập').click();page.get_by_role('heading',name='Trung tâm phát sóng').wait_for(timeout=10000)
+        page.locator('input[name=email]').fill('admin@example.test');page.locator('input[name=password]').fill(password);page.get_by_role('button',name='Đăng nhập').click();page.get_by_role('heading',name='Studio · giám sát từ xa').wait_for(timeout=10000)
         page.screenshot(path='/mnt/data/build-v3/admin.png',full_page=True)
         page.get_by_role('button',name='Vòng đấu & xếp cặp').click();page.get_by_role('button',name='Vòng tiếp').click();page.get_by_text('4 / 7',exact=True).wait_for(timeout=5000)
         page.get_by_role('button',name='Gán bàn đấu').click();page.locator('input[name=boards1]').fill('1, 2, 3, 4');page.get_by_role('button',name='Lưu sơ đồ bàn').click();page.get_by_text('Đã lưu.',exact=True).wait_for(timeout=5000)

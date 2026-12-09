@@ -1,10 +1,18 @@
-# CVSG Live Studio V4.0 — Quick Connect · Render + Supabase
+# CVSG Live Studio V4.2 — Simple Studio · Watch without login · Render + Supabase
 
 **Bản thử nghiệm kỹ thuật (pilot), chưa phát hành production.** Không AI, không Vercel. Một website với Admin và phụ huynh, mã nguồn Node.js, Agent FFmpeg nhận video H.264/SRT qua Wi-Fi. V3 thêm 1–128 vị trí camera/sự kiện, 8 cụm Agent, bộ đệm phát trễ và tích hợp Cloudflare Stream thử nghiệm. Chỉ dùng kỳ thủ giả và vật mẫu; chưa sử dụng hình ảnh trẻ em thật.
 
-## 0. Quy trình mới V4.0 (ưu tiên)
+## 0A. Bản V4.2: trang người xem không bắt đăng nhập
 
-Đọc **[HUONG-DAN-GHI-DE.md](HUONG-DAN-GHI-DE.md)** để cập nhật, deploy và sử dụng Studio mới. Web V4 → Máy chủ Agent → Sao chép cấu hình Studio; chạy `CVSG-LIVE-STUDIO.vbs` một lần trên laptop, dán cấu hình, chọn mạng, lưu và khởi động. Sau đó **Thêm CAM → quét QR → nhận cấu hình trong Larix → bấm phát → video LAN**. Hồ sơ và khóa camera được lưu ngoài repo (DPAPI Windows); lần sau mở Studio tự nạp cấu hình. Cần web V4, không cần thay schema Supabase. Không dùng thêm `START-CLOUD-AGENT.bat` khi Studio đang chạy. Các mục sau mô tả chế độ thủ công cũ và triển khai hệ thống, vẫn được giữ để tương thích. Chỉ kiểm thử vật mẫu.
+- `/watch`: trang công khai không cần tài khoản. Mặc định không công khai camera, tên kỳ thủ hoặc sự kiện chưa diễn ra. Chỉ hiển thị bàn đã xác nhận ở vòng hiện tại của camera được Admin cấp chế độ công khai. Tên kỳ thủ cần được đồng ý công khai riêng.
+- `/view-access`: Admin chọn quyền từng camera và tạo link riêng theo kỳ thủ (24h / 3 ngày / 7 ngày). Link bí mật dùng token ngẫu nhiên trong URL fragment, server chỉ lưu SHA-256 trong JSON sự kiện. Link không phải xác thực danh tính: ai có link đều xem được phạm vi được cấp. Thu hồi và hết hạn chặn yêu cầu mới; token Cloudflare đã cấp có thể tồn tại tối đa 5 phút. Mã hóa quyền tại server, không đưa stream key vào trình duyệt. Chỉ Admin đổi chính sách; Operator không thể tự đổi qua API cập nhật sự kiện. Không cần migration SQL.
+- `/watch-account`: giữ tương thích tài khoản và quyền xem cũ. Người xem mới không phải dùng luồng này.
+- Studio: nhãn SRT chờ hình và LIVE LAN riêng; kiểm tra videoWidth, readyState và thời gian phát tiến triển; timeout, thử lại và lỗi codec có thông báo. Một nguồn được hiển thị lớn hơn; nút Trang người xem mở `/watch`. Không xác nhận hoàn tất ghép nối khi chỉ có SRT nhưng chưa có hình.
+- Xem ngoài mạng nội bộ cần Cloudflare Stream đã cấu hình, camera có Live Input riêng tư, Agent thực sự gửi nguồn SRT (không phải mẫu) và sự kiện active. Không thay đổi cơ chế độ trễ / signed token. Thử nội bộ không cần cloud. Chưa kiểm thử điện thoại/Windows và Render thật ở V4.2; xem báo cáo. Quyền cấp camera áp dụng **toàn bộ khung hình**, zoom không che thông tin. Không phát trẻ em thật nếu chưa có sự đồng ý phù hợp.
+
+## 0. Quy trình Studio V4.x (tương thích)
+
+Đọc **[HUONG-DAN-GHI-DE.md](HUONG-DAN-GHI-DE.md)**. Mở `CVSG-LIVE-STUDIO.vbs` → Studio nội bộ → **Thêm CAM → quét QR → mở Larix, bấm phát → xem video**. Không cần Internet, Render, Supabase hay khóa Agent để thử LAN. Chỉ chọn Kết nối giải đấu khi cần đồng bộ online: đăng nhập Admin, chọn sự kiện, quyền Agent được cấp tự động. Hồ sơ nội bộ và giải đấu lưu riêng ngoài repo. Web Admin rút gọn thành bốn khu vực chính và Cài đặt nâng cao; tạo tài khoản phụ huynh/kỹ thuật viên ngay tại mục Tài khoản. Không chạy lại SQL. Những mục phía dưới là tài liệu kỹ thuật và quy trình cũ tương thích, không phải các bước bắt buộc để thử camera V4.1. Không mở Agent thủ công đồng thời với Studio.
 
 ## 1. Chạy nhanh trên Windows
 
@@ -76,7 +84,7 @@ APP_ORIGIN=https://YOUR-SERVICE.onrender.com
 NODE_VERSION=22.16.0
 ```
 
-`APP_ORIGIN` phải là URL HTTPS thật, không có slash cuối, không được chứa path. Sau khi gắn tên miền `live.covuasaigon.edu.vn`, đổi APP_ORIGIN sang tên miền này rồi redeploy, đồng thời sửa Cloudflare allowedOrigins nếu dùng. Không tự khai port sai: Render cấp PORT. `GET /api/health` trả version 4.0.0 và mode supabase khi web đã khởi động; đây là kiểm tra process, không chứng minh Supabase đã kết nối. Thử đăng nhập và tạo sự kiện để xác nhận DB thật. Render Free có thể ngủ; dùng một instance trong bản pilot vì ảnh tạm và khóa tuần tự cấu hình stream nằm trong RAM. Không bật nhiều replica khi chưa nâng kiến trúc.
+`APP_ORIGIN` phải là URL HTTPS thật, không có slash cuối, không được chứa path. Sau khi gắn tên miền `live.covuasaigon.edu.vn`, đổi APP_ORIGIN sang tên miền này rồi redeploy, đồng thời sửa Cloudflare allowedOrigins nếu dùng. Không tự khai port sai: Render cấp PORT. `GET /api/health` trả version 4.1.0 và mode supabase khi web đã khởi động; đây là kiểm tra process, không chứng minh Supabase đã kết nối. Thử đăng nhập và tạo sự kiện để xác nhận DB thật. Render Free có thể ngủ; dùng một instance trong bản pilot vì ảnh tạm và khóa tuần tự cấu hình stream nằm trong RAM. Không bật nhiều replica khi chưa nâng kiến trúc.
 
 ## 4. Kết nối Agent với web Admin
 

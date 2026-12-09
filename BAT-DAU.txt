@@ -1,15 +1,17 @@
-CVSG LIVE STUDIO V4.0 - QUICK CONNECT - PILOT
-===========================================
-1. Doc HUONG-DAN-GHI-DE.md. Sao luu thu muc V3, dung Agent cu.
-2. Giai nen ghi de vao thu muc V3, npm ci, npm run build, npm test.
-3. Push nhanh V4 rieng, deploy Render nhanh V4. Kiem tra /api/health 4.0.0.
-   Giu nguyen Supabase, .env, APP_ORIGIN; khong chay lai SQL.
-4. Admin > May chu Agent > Tao / thay khoa cum > Sao chep cau hinh Studio.
-5. Nhan dup CVSG-LIVE-STUDIO.vbs (hoac START-STUDIO.bat neu WSH bi chan).
-   Dan cau hinh, chon Wi-Fi, Luu va khoi dong.
-6. Them CAM > quet QR > nhan cau hinh > mo Larix > bam phat.
-   Lan sau chi mo Studio va bat Larix neu mang va khoa khong doi.
+CVSG LIVE STUDIO V4.2 - SIMPLE STUDIO - PILOT
+============================================
+1. Dung Agent cu. Sao luu V3, giai nen ghi de. Giu .env va .git.
+2. npm ci, npm run build, npm test (18 tests tren Node 22 cua tac gia).
+3. Nhan dup CVSG-LIVE-STUDIO.vbs. Mac dinh Studio noi bo, KHONG can deploy.
+   Neu co ho so cu: Cai dat > Su dung Studio noi bo.
+4. Them CAM > quet QR > nhan cau hinh > mo Larix > bam phat.
+   Dien thoai va laptop cung Wi-Fi ky thuat. Chi thu vat mau.
+5. Lan sau mo Studio va bat Larix neu cung ho so, IP va khoa.
+6. Ket noi giai dau chi khi can: deploy web V4.2, bam Ket noi giai dau,
+   dang nhap Admin, chon su kien. Khong nhap khoa Agent.
 7. Dung Studio / Thoat truoc khi cap nhat. Khong chay Agent cu song song.
-8. Chi thu vat mau, mang Private, khong mo port ra Internet.
-   Live LAN khong phai phat Internet. Admin live test 1 CAM/120 giay.
-   Phat chinh thuc can Cloudflare Stream. Xem V4.0-TEST-RESULTS.md.
+8. Khong mo port ra Internet. Live LAN khong phai phat cho phu huynh.
+   Phat chinh thuc can Cloudflare Stream. Xem HUONG-DAN-GHI-DE.md.
+
+9. Trang nguoi xem: /watch (khong dang nhap). Admin > Chia se livestream.
+   Mac dinh khong cong khai. Chon quyen camera va tao link rieng neu can.
