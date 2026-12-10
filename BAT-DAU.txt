@@ -1,16 +1,6 @@
-CVSG LIVE STUDIO V4.4 - WEBRTC PILOT
-===================================
-1. Dung Studio cu. Sao luu V3, giai nen ghi de. Giu .env, .git, ban ghi.
-2. npm ci; npm run build; npm test (27/27 tren Node 22 cua tac gia).
-3. Push GitHub main, deploy Render V4.4. Kiem tra /api/health:
-   version 4.4.0, rtc true. WebRTC can HTTPS va Internet.
-4. Mo CVSG-LIVE-STUDIO.vbs hoac START-STUDIO.bat.
-   http://127.0.0.1:8790/webrtc
-5. Them CAM > quet QR > Safari/Chrome > Bat camera > Allow camera.
-   Giu trang dien thoai mo. Khong can Larix/SRT cho che do moi.
-6. Neu WebRTC khong co hinh: dung camera, chon HTTPS Anh du phong (1 FPS).
-   Anh JPEG qua Render, toi da 4 camera, 10 phut/phien. Khong phai video.
-7. Studio SRT / Giai dau van o http://127.0.0.1:8790/
-   Bam Khoi dong Studio neu can. Ghi hinh va phat Internet van theo SRT.
-8. WebRTC moi chi xem truoc noi bo. Chua test dien thoai/Windows/Render that.
-   Xem HUONG-DAN-GHI-DE.md va V4.4-TEST-RESULTS.md.
+SAIGON LIVE STUDIO V4.6.1
+1. Backup and overwrite project; preserve .env, .git and recordings.
+2. npm ci && npm run build && npm test
+3. Push main, deploy Render, verify /api/health: version 4.6.1.
+4. npm run studio; open http://127.0.0.1:8790/webrtc
+5. Read HUONG-DAN-GHI-DE.md for viewer setup (Cloudflare Stream required).

@@ -1,3 +1,15 @@
+# Saigon Live Studio V4.6.1
+
+**Hướng dẫn mới nhất:** `HUONG-DAN-GHI-DE.md`. Báo cáo: `V4.6.1-TEST-RESULTS.md`. Các phần phía dưới là tài liệu lịch sử của các bản trước.
+
+# Saigon Live Studio 4.6 — Cờ Vua Sài Gòn × Saigon Art
+
+Bản hiện tại: 4.6.0. Xem `HUONG-DAN-GHI-DE.md` và `V4.6-TEST-RESULTS.md` trước. Những nội dung bên dưới là lịch sử/hướng dẫn kỹ thuật các phiên bản cũ; định dạng dữ liệu Studio và giao thức được giữ tương thích.
+
+# CVSG Live V4.5 — Broadcast Center
+
+**Bản hướng dẫn ưu tiên:** [HUONG-DAN-GHI-DE.md](HUONG-DAN-GHI-DE.md). Xem [V4.5-TEST-RESULTS.md](V4.5-TEST-RESULTS.md) để phân biệt các bài test đã chạy với kiểm thử tài khoản thật còn thiếu. Phần lịch sử bên dưới mô tả các phiên bản trước; ưu tiên hướng dẫn V4.5 nếu có khác biệt.
+
 # CVSG Live V4.4 – WebRTC Pilot
 
 **Bắt đầu:** đọc [HUONG-DAN-GHI-DE.md](HUONG-DAN-GHI-DE.md). V4.4 bổ sung Studio WebRTC ở `/webrtc` (mặc định khi mở launcher), trang `/camera` HTTPS và chế độ ảnh dự phòng. Website Render phải chạy V4.4 trước khi ghép QR. Chế độ SRT/Agent/giải đấu ở `/` vẫn giữ nguyên, không thay schema Supabase. WebRTC xem trước riêng, chưa tích hợp ghi hình hoặc phát cho phụ huynh. Xem [V4.4-TEST-RESULTS.md](V4.4-TEST-RESULTS.md) để biết giới hạn kiểm thử.

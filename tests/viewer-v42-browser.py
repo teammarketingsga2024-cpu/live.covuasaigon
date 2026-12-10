@@ -31,7 +31,7 @@ try:
             page.expose_function('qaFetch',bridge)
             def navigate(url):
                 from urllib.parse import urlparse
-                u=urlparse(url);name='view-access' if u.path=='/view-access' else 'watch';html=(root/'public'/ (name+'.html')).read_text().replace('<link rel="stylesheet" href="/watch.css">','<style>'+(root/'public/watch.css').read_text()+'</style>').replace('<script src="/'+name+'.js"></script>','');page.set_content(html)
+                u=urlparse(url);name='view-access' if u.path=='/view-access' else 'watch';html=(root/'public'/ (name+'.html')).read_text().replace('<link rel="stylesheet" href="/watch.css?v=4.5.0">','<style>'+(root/'public/watch.css').read_text()+'</style>').replace('<script src="/'+name+'.js?v=4.5.0"></script>','').replace('<script src="/'+name+'.js"></script>','');page.set_content(html)
                 page.add_script_tag(content="window.fetch=async(path,opts={})=>{const r=await window.qaFetch(path,{method:opts.method||'GET',body:opts.body??null,headers:opts.headers||{}});return new Response(r.body,{status:r.status,headers:{'Content-Type':'application/json'}})};Object.defineProperty(history,'replaceState',{value:()=>{}});")
                 js=(root/'public'/(name+'.js')).read_text().replace('location.href',json.dumps(url)).replace('location.hash',json.dumps('#'+u.fragment if u.fragment else '')).replace('location.origin',json.dumps(host)).replace("iframe.src=url.href;","iframe.srcdoc='<body style=\"background:#162b3c;color:white;font-family:sans-serif;display:grid;place-items:center;height:90vh\">MOCK PLAYER · NO LIVE STREAM</body>'; ")
                 page.add_script_tag(content=js,type='module')
