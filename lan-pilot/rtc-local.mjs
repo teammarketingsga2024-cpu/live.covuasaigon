@@ -1,0 +1,18 @@
+import QRCode from './vendor/QRCode/index.js';
+import QRErrorCorrectLevel from './vendor/QRCode/QRErrorCorrectLevel.js';
+function fail(status,message){const e=Error(message);e.status=status;throw e}
+function qrSvg(value){const q=new QRCode(-1,QRErrorCorrectLevel.M);q.addData(value);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="white"/><path d="${d}" fill="#142b40"/></svg>`}
+export function createRtcLocal(origin){const rooms=new Map();let making=false,checkedAt=0;
+ async function check(){if(checkedAt&&Date.now()-checkedAt<60000)return;let d;try{const r=await fetch(origin+'/api/health',{redirect:'error',signal:AbortSignal.timeout(25000)});d=await r.json()}catch{fail(503,'Không kết nối được Render. Kiểm tra Internet và mở website trước.')}if(!d?.rtc)fail(503,'Render chưa chạy V4.4. Push GitHub và deploy Render trước.');checkedAt=Date.now()}
+ async function remote(b){let r;try{r=await fetch(origin+'/api/rtc',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(b),redirect:'error',signal:AbortSignal.timeout(25000)})}catch{fail(503,'Không kết nối được máy chủ ghép nối HTTPS. Kiểm tra Internet/Render và thử lại.')}let d;try{d=await r.json()}catch{fail(503,'Máy chủ chưa chạy V4.4. Push GitHub và deploy Render trước.')}if(r.status===404)fail(503,'Máy chủ chưa chạy V4.4. Push GitHub và deploy Render trước.');if(!r.ok)fail(r.status,d.error||'Máy chủ ghép nối không phản hồi.');return d}
+ const view=r=>({id:r.id,name:r.name,url:r.url,qr:r.qr,claimUntil:r.claimUntil,expiresAt:r.expiresAt,iceServers:r.iceServers,claimed:r.claimed});
+ async function create(name,replacing=null){if(making)fail(409,'Đang tạo camera.');if(rooms.size>=16&&!replacing)fail(409,'Studio hỗ trợ tối đa 16 camera WebRTC.');making=true;try{await check();const d=await remote({op:'create'});const url=origin+'/camera#'+d.id+'.'+d.claim;const r={...d,name,url,qr:qrSvg(url),claimed:false};delete r.claim;rooms.set(r.id,r);if(replacing){rooms.delete(replacing.id);void remote({op:'close',id:replacing.id,token:replacing.owner}).catch(()=>{})}return view(r)}finally{making=false}}
+ async function dispatch(b){if(!b||typeof b!=='object')fail(400,'Yêu cầu không hợp lệ');if(b.op==='list')return {rooms:[...rooms.values()].map(view),origin};if(b.op==='create'){const names=new Set([...rooms.values()].map(r=>r.name));let i=1;while(names.has('Camera '+String(i).padStart(2,'0')))i++;return create('Camera '+String(i).padStart(2,'0'))}
+  const r=rooms.get(b.id);if(!r)fail(404,'Không tìm thấy camera trong Studio.');if(b.op==='rename'){if(typeof b.name!=='string'||!b.name.trim()||b.name.trim().length>80)fail(400,'Tên camera không hợp lệ.');r.name=b.name.trim();return view(r)}
+  if(b.op==='remove'){rooms.delete(r.id);await remote({op:'close',id:r.id,token:r.owner}).catch(()=>{});return {ok:true}}
+  if(b.op==='repair')return create(r.name,r);
+  if(!['poll','answer','restart'].includes(b.op))fail(403,'Thao tác không được phép.');let d;try{d=await remote({op:b.op,id:r.id,token:r.owner,...(b.op==='answer'?{offerId:b.offerId,description:b.description}:b.op==='poll'?{frameId:b.frameId}:{})})}catch(e){if(e.status===410)r.expired=true;throw e}if(b.op==='poll'&&d.claimed){r.claimed=true;r.url=null;r.qr=null}return d;
+ }
+ async function close(){const all=[...rooms.values()];rooms.clear();await Promise.allSettled(all.map(r=>remote({op:'close',id:r.id,token:r.owner})))}
+ return {dispatch,close};
+}

@@ -1,6 +1,22 @@
-# CVSG Live Studio V4.2 — Simple Studio · Watch without login · Render + Supabase
+# CVSG Live V4.4 – WebRTC Pilot
+
+**Bắt đầu:** đọc [HUONG-DAN-GHI-DE.md](HUONG-DAN-GHI-DE.md). V4.4 bổ sung Studio WebRTC ở `/webrtc` (mặc định khi mở launcher), trang `/camera` HTTPS và chế độ ảnh dự phòng. Website Render phải chạy V4.4 trước khi ghép QR. Chế độ SRT/Agent/giải đấu ở `/` vẫn giữ nguyên, không thay schema Supabase. WebRTC xem trước riêng, chưa tích hợp ghi hình hoặc phát cho phụ huynh. Xem [V4.4-TEST-RESULTS.md](V4.4-TEST-RESULTS.md) để biết giới hạn kiểm thử.
+
+---
+
+## Tài liệu phiên bản trước (lịch sử, không dùng làm hướng dẫn khởi chạy V4.4)
+
+# CVSG Live Studio V4.3 — Camera Connect · Simple Studio · Render + Supabase
 
 **Bản thử nghiệm kỹ thuật (pilot), chưa phát hành production.** Không AI, không Vercel. Một website với Admin và phụ huynh, mã nguồn Node.js, Agent FFmpeg nhận video H.264/SRT qua Wi-Fi. V3 thêm 1–128 vị trí camera/sự kiện, 8 cụm Agent, bộ đệm phát trễ và tích hợp Cloudflare Stream thử nghiệm. Chỉ dùng kỳ thủ giả và vật mẫu; chưa sử dụng hình ảnh trẻ em thật.
+
+## 0. V4.3: kết nối camera và chẩn đoán
+
+- Cấu hình Grove theo [tài liệu Larix](https://softvelum.com/larix/grove/): AVC/H.264, 720p, 25 fps, 1.8 Mbps, GOP 2 giây, video-only, SRT Caller, AES-128, latency 500 ms. Không xóa các kết nối khác trong Larix. Người dùng cần chấp nhận import và chỉ bật kết nối mới, sau đó bấm phát. Các thông số encoder và reconnect là thiết lập của Larix; việc ứng dụng thật chấp nhận chúng cần xác minh trên thiết bị. Không tự động bật camera điện thoại.
+- Mỗi QR dùng một lần. Sau khi nhận cấu hình, trang điện thoại kiểm tra tín hiệu bằng token ngắn hạn riêng (10 phút, chỉ trạng thái camera, không trả khóa). Không lưu token mới vào DB. Đổi QR hoặc xóa vị trí vô hiệu phiên trạng thái cũ. Có hướng dẫn nhập Grove thủ công khi deep link không hoạt động.
+- FFmpeg giữ lỗi gần nhất qua các lần mở lại, báo riêng cổng bị chiếm, sai khóa, HEVC, lỗi đọc nguồn, timeout. Lỗi chỉ được phân loại từ thông tin FFmpeg có thật; không trả log thô chứa bí mật. Giữ xác thực SRT và hồ sơ cũ. Không thay đổi cơ chế xử lý video/ghi hình/phát Internet.
+- Nút Chẩn đoán đọc quyền giữ cổng UDP của đúng FFmpeg, trạng thái nhận QR, khung hình và trình phát. Chưa xác minh cổng không đồng nghĩa cổng đóng. Cổng được giữ cũng không chứng minh UDP thông từ điện thoại. Tùy chọn `KIEM-TRA-MANG.bat` cho Windows: chỉ thay đổi quy tắc CVSG trên mạng Private hiện tại nếu người dùng nhập Y và cấp UAC. Không tắt Firewall, không mở port trên router, không tự đổi profile mạng.
+- Bố cục Auto, camera có sẵn dùng lại cấu hình cũ. Không cần tạo giải đấu hoặc khóa Agent để thử LAN. Trang `/watch` không cần đăng nhập, giữ chính sách riêng tư V4.2. Không thay schema Supabase. Xem `HUONG-DAN-GHI-DE.md` và `V4.3-TEST-RESULTS.md` để biết cách cập nhật và giới hạn kiểm thử.
 
 ## 0A. Bản V4.2: trang người xem không bắt đăng nhập
 

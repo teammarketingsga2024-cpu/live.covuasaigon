@@ -8,3 +8,5 @@ lan-pilot/*.local.json
 .DS_Store
 
 CVSG-Live-*.zip
+
+tests/cdp.mjs

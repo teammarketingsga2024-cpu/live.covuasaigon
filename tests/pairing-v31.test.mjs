@@ -11,7 +11,7 @@ test('V3.1 exact QR command, dedupe, two cameras, role isolation, consumed/expir
  const req=async(p,method='GET',body,auth,expected=200)=>{const r=await fetch(base+p,{method,headers:{Origin:base,...(body!==undefined?{'Content-Type':'application/json'}:{}),...(auth?.startsWith('cvsg_session=')?{Cookie:auth}:auth?{Authorization:'Bearer '+auth}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{})});assert.equal(r.status,expected,p+' '+r.status);const v=r.headers.get('content-type')?.includes('json')?await r.json():await r.text();return typeof v==='string'?v:{...v,cookie:r.headers.get('set-cookie')?.split(';')[0]}};
  try{
  const login=async email=>(await req('/api/login','POST',{email,password:store.password})).cookie,admin=await login('admin@example.test'),parent=await login('parent@example.test'),operator=await login('operator@example.test');
- assert.equal((await req('/api/health')).version,'4.2.0');
+ assert.equal((await req('/api/health')).version,'4.4.0');
  const create=async(id,expected=201,auth=admin)=>req(ev+'/commands','POST',{action:'pair',camera:id},auth,expected);
  await create(1,409);const token=(await req(ev+'/agent','POST',{slot:1},admin)).token;
  const sync=(cams)=>req(ag+'/sync','POST',{status:status(cams)},token),cams=[{id:1},{id:2},{id:3,test:true}];await sync(cams);

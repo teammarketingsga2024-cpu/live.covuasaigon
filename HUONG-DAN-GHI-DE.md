@@ -1,76 +1,73 @@
-# CVSG Live Studio 4.2 | Camera preview & người xem không cần đăng nhập
+# CVSG Live Studio V4.4 · WebRTC Pilot
 
-Bản pilot. Giữ nguyên Supabase, Render, dữ liệu và hồ sơ Studio 4.1 trên Windows. Không chạy SQL mới. Không dùng dữ liệu hay hình ảnh trẻ em thật để thử.
+Bản FULL dựa trên ZIP V4.3, giữ nguyên toàn bộ chế độ SRT, Agent giải đấu, trang /watch và quyền chia sẻ V4.2. Thêm Studio WebRTC và trang camera HTTPS. **Không phải bản đã kiểm thử trên iPhone thật hoặc bản phát giải đấu WebRTC hoàn chỉnh.**
 
-## 1. Cập nhật
+## 1. Cập nhật Windows
 
-Dừng Studio cũ bằng nút Thoát; dừng Agent chạy thủ công nếu còn. Sao lưu thư mục `D:\CVSG-Live-V3`, lưu an toàn `.env`. Không xóa `.git`, `.env` hoặc thư mục ghi hình. Kiểm tra Git status; tạo nhánh riêng để giữ bản trước. Có thể tạo nhánh trước hoặc sau khi giải nén, miễn không ghi đè thay đổi chưa sao lưu.
+Dừng Studio V4.3 bằng nút Thoát. Nếu còn Terminal đang chạy `START-STUDIO.bat`, dừng tiến trình đó bằng Ctrl+C. Không đóng toàn bộ Node đang chạy các ứng dụng khác. Sao lưu thư mục `D:\CVSG-Live-V3`. Giải nén ZIP vào đúng thư mục này, ghi đè các file trùng. Giữ `.git`, `.env`, `lan-pilot/recordings`, các cấu hình/hồ sơ cục bộ và thông tin Supabase. ZIP không chứa các mục đó.
+
+Trong PowerShell:
 
 ```powershell
 cd D:\CVSG-Live-V3
-git status --short
-git switch -c feature/v4.2-watch
-```
-
-Nếu nhánh đã tồn tại, kiểm tra đang ở nhánh nào và dùng `git switch feature/v4.2-watch` khi không mất thay đổi. Giải nén ZIP FULL trực tiếp vào thư mục dự án, chọn ghi đè. ZIP không chứa `.env`, `.git`, hồ sơ riêng, video, node_modules. Di chuyển ZIP ra ngoài dự án. Mở PowerShell:
-
-```powershell
 npm pkg get version
 npm ci
 npm run build
 npm test
 ```
 
-Mong đợi phiên bản 4.2.0, build OK, 18/18 nhóm test. Không push nếu test lỗi.
+Kết quả đã kiểm tra trên Node 22.16.0: `4.4.0`, `CVSG Live V4.4 source syntax OK`, 27 tests, 27 pass, 0 fail. Nếu máy bạn khác kết quả, không push trước khi kiểm tra lỗi.
 
-## 2. Thử camera tại máy, không cần cloud
+## 2. Deploy website mới (bắt buộc cho WebRTC)
 
-Nhấp đúp `CVSG-LIVE-STUDIO.vbs` (hoặc `START-STUDIO.bat`); mở Chrome/Edge tại http://127.0.0.1:8790. Nếu cần, Cài đặt > Sử dụng Studio nội bộ. Bấm Thêm CAM, quét QR trên điện thoại cùng Wi-Fi, nhận cấu hình, mở Larix và bấm phát. Dùng H.264, 720p/25fps, 1.5–2 Mbps, keyframe 1–2 giây, tắt mic. Chỉ quay bàn cờ/vật mẫu. Nếu đã lưu đúng IP và khóa từ V4.1, dùng lại cấu hình Larix.
-
-- Chờ nguồn: chưa nhận được video.
-- SRT · Chờ hình: đã nhận dữ liệu nhưng trình phát chưa tiến triển. Cửa sổ QR không tự đóng ở trạng thái này.
-- SRT · LIVE LAN: video có kích thước khung hình, đủ dữ liệu và thời gian phát đã tiến triển. Xem hình thực tế để xác nhận. Video mẫu ghi nhãn riêng.
-- Nếu không có hình: đọc thông báo trên camera; bấm Thử lại hình. Dùng Chrome/Edge hỗ trợ H.264 MSE; kiểm tra Larix dùng H.264 chứ không HEVC, keyframe 1–2 giây. Nếu vẫn lỗi, gửi ảnh giao diện đã che mã QR/khóa; kết quả lệnh chỉ đọc dưới đây.
+Trang camera cần HTTPS để xin quyền camera trên iPhone/Android. Máy chủ website hiện có `https://cvsg-live.onrender.com` làm signaling. Không thay Supabase, không chạy SQL mới, không tạo dịch vụ Render khác. Giữ `APP_ORIGIN=https://cvsg-live.onrender.com` (đúng với tên miền mà Studio đang dùng). Nếu thay tên miền, cần chỉnh cloudOrigin trong Studio cho khớp.
 
 ```powershell
-(Invoke-RestMethod http://127.0.0.1:8790/api/state).cameras | Select-Object id,active,source,codec,kbps,fragments,detail | Format-Table -AutoSize
-```
-
-Nút Trang người xem mở trang `/watch` trực tuyến, không phải bản video LAN. Chưa cần tạo tài khoản hoặc khóa Agent để thử offline.
-
-## 3. Push GitHub và deploy web V4.2
-
-Khi kiểm thử nội bộ ổn, kiểm tra nhánh và các file chuẩn bị commit. Không commit `.env`, khóa, video, hồ sơ hoặc file `tests/cdp.mjs` chưa kiểm tra.
-
-```powershell
+git status --short
 git branch --show-current
-git check-ignore .env
-git ls-files -- .env
-git add -A -- . ':!tests/cdp.mjs'
-git diff --cached --name-only
-git diff --cached --stat
 ```
 
-Lệnh `git check-ignore .env` phải in `.env`, `git ls-files -- .env` phải trống. Kiểm tra tất cả file staged trước khi commit.
+Kiểm tra nhánh `main` và chắc chắn không có `.env`, mật khẩu, file ghi hình hay thay đổi không liên quan được đưa vào commit. Sau khi xác nhận:
 
 ```powershell
-git commit -m "Release CVSG Live V4.2 - Watch without login"
-git push -u origin feature/v4.2-watch
+git add -A
+git diff --cached --stat
+git commit -m "CVSG Live V4.4 WebRTC pilot"
+git push origin main
 ```
 
-Render > cvsg-live > Settings > Build & Deploy > Branch: `feature/v4.2-watch`. Giữ biến môi trường, Node 22.16.0, build `npm ci && npm run build`, start `npm start`, health `/api/health`. Deploy latest commit. Kiểm tra https://cvsg-live.onrender.com/api/health trả version 4.2.0 và mode supabase. Dừng, mở lại Studio. Không cần merge main. Nếu lỗi, chuyển Render về nhánh trước (lưu ý phiên bản cũ không hiểu chính sách V4.2 và có thể làm mất chính sách khi cập nhật event, nên không ghi dữ liệu sự kiện từ bản cũ sau khi đã cấu hình quyền xem V4.2; kiểm thử trên sự kiện mẫu trước).
+Nếu Render bật Auto-Deploy trên nhánh main, nó tự triển khai. Nếu không, vào service CVSG Live > Manual Deploy > Deploy latest commit. Giữ Build Command `npm ci && npm run build`, Start Command `npm start` và Health Check `/api/health`. Đợi service báo Live rồi mở `https://cvsg-live.onrender.com/api/health`. Cần thấy `"version":"4.4.0"` và `"rtc":true`. Đây là dấu hiệu server mới đã sẵn sàng, không phải xác nhận camera đã truyền thành công.
 
-## 4. Chia sẻ livestream cho người xem
+## 3. Mở Studio WebRTC
 
-Trang người xem: https://cvsg-live.onrender.com/watch. Không bắt đăng nhập. Trang Admin: `/admin` vẫn yêu cầu tài khoản. Chỉ Admin mới mở được cấu hình `/view-access`.
+Chạy `CVSG-LIVE-STUDIO.vbs` hoặc `START-STUDIO.bat`. Trình duyệt mở `http://127.0.0.1:8790/webrtc`. Nếu không mở, tự truy cập địa chỉ này. Chế độ này không khởi động Agent SRT/FFmpeg tự động. Không cần quyền admin Windows, không mở cổng 9001, không sửa router để sử dụng chế độ WebRTC. Tuy nhiên mạng hoặc firewall vẫn có thể cản lưu lượng ICE/UDP của trình duyệt.
 
-1. Admin chọn sự kiện → nút **Chia sẻ livestream** hoặc Tài khoản → Chia sẻ livestream. Chọn camera đã gán bàn, chế độ Không chia sẻ / Chỉ link riêng / Công khai. Mặc định tắt. Xác nhận đã có quyền chia sẻ toàn bộ khung hình (bao gồm mọi bàn được quay và các vòng tiếp theo); nếu đổi bàn gán, hệ thống tự xóa quyền camera. Nếu thay đổi góc quay/người xuất hiện, phải rà soát lại trước khi phát.
-2. Công khai: gửi link `/watch?event=<ID>`. Chỉ giải active và camera công khai xuất hiện. Bàn phải có cặp đã xác nhận ở vòng hiện tại. Không công khai tên mặc định; tùy chọn từng kỳ thủ ở mục 3 trên trang chia sẻ sau khi có sự đồng ý. Khách tìm bàn hoặc tên đã được phép công khai. Không hiển thị danh sách tất cả học viên.
-3. Riêng tư: chọn kỳ thủ, thời hạn 24 giờ/3 ngày/7 ngày, xác nhận quyền chia sẻ, bấm Tạo link riêng rồi sao chép. Link có mã bí mật sau dấu `#`; đừng cắt mất phần này. Chỉ truy cập kỳ thủ được cấp quyền, tự theo bàn của kỳ thủ khi đổi vòng (nếu camera mới được chia sẻ và đã xác nhận trận). Link xuất hiện một lần, không thể lấy lại mã cũ; có thể thu hồi và tạo link mới. Ai có link đều xem được phạm vi đó, không dùng để xác minh danh tính. Admin có thể thu hồi link. Thu hồi/hết hạn chặn yêu cầu mới, trang đang mở kiểm tra lại khoảng 10 giây; token Cloudflare cấp trước đó có thể còn hiệu lực tối đa 5 phút. Video toàn khung có thể thấy nhiều bàn khác; zoom không phải biện pháp bảo mật. Không chia sẻ rộng link riêng hoặc đăng ảnh mã.
-4. Tài khoản phụ huynh cũ vẫn dùng `/watch-account`, không tự chuyển quyền cũ thành công khai.
+- Điện thoại và máy tính nên cùng Wi-Fi đáng tin cậy, cả hai có Internet.
+- Bấm **Thêm CAM**. QR hiệu lực 5 phút, chỉ ghép một điện thoại.
+- Dùng camera điện thoại quét QR; mở trang `https://cvsg-live.onrender.com/camera` bằng Safari/Chrome. Không dùng trình duyệt trong app nhắn tin.
+- Chọn Camera sau, chất lượng 720p hoặc 480p, giữ phương thức **WebRTC · Video trực tiếp**.
+- Bấm **Bật camera và kết nối** và cho phép quyền camera. Không xin microphone.
+- Giữ trang điện thoại mở; không khóa màn hình hoặc chuyển app. Studio chỉ báo **WEBRTC · LIVE** khi trình phát thật sự có khung hình. Dòng dưới ghi kích thước khung hình và lượng dữ liệu nhận.
+- Thêm camera thứ hai tương tự. Tối đa 16 ô trong UI; chưa kiểm thử tải 16 điện thoại thật. Bấm Phóng to hoặc đổi Bố cục. Ghép lại QR sẽ thu hồi phiên cũ. Dừng tất cả đóng các phiên.
 
-## 5. Điều kiện để xem qua Internet
+Nếu tải lại trang Studio trong cùng tiến trình Node, Studio yêu cầu kết nối lại. Nếu khởi động lại tiến trình, Render redeploy/restart hoặc QR/phiên hết hạn, phải cấp QR mới. Phiên được giữ trong RAM, không phải lưu cấu hình ghép lâu dài.
 
-Cần Studio đã kết nối giải đấu (đăng nhập Admin và chọn sự kiện, không nhập khóa), sự kiện active, xác nhận bàn, camera có Cloudflare Live Input đúng cấu hình signed URLs/allowed origin, đã bắt đầu phát Internet và nhận tín hiệu SRT ngoài (không video mẫu). Cloudflare Stream là dịch vụ riêng, có thể phát sinh phí. Cấu hình theo README. Hiện bản V4.2 chưa được deploy và chưa kiểm thử Cloudflare thật, không coi player mô phỏng là livestream thực tế. Render Free và tải nhiều người xem chưa được đánh giá đủ cho giải thật. Không mở cổng laptop ra Internet. Không tắt Firewall; chỉ cho phép cổng LAN cần thiết trong mạng kỹ thuật riêng.
+## 4. Nếu WebRTC không có hình
 
-Khi chưa có Cloudflare, `/watch` vẫn mở được nhưng thông báo chưa có luồng được phép xem. Studio LAN vẫn xem và ghi hình như bình thường. Không dùng chế độ live-test Admin để phát cho phụ huynh.
+Trước hết kiểm tra điện thoại có thấy ảnh camera xem trước, Studio báo Đã ghép hay chưa, có Internet và camera không bị từ chối quyền. Nếu vẫn báo Mất đường truyền, dừng camera trên điện thoại, chọn **HTTPS · Ảnh dự phòng (1 FPS)** và bấm bật lại.
+
+Chế độ HTTPS dùng cùng QR, gửi ảnh JPEG kích thước tối đa 480 px qua máy chủ Render. Studio hiển thị **HTTPS · ẢNH DỰ PHÒNG**, không báo LIVE. Đây là phương án chẩn đoán/ảnh cập nhật, không phải video liên tục. Giới hạn 1 ảnh/giây, tối đa 4 camera HTTPS hoạt động đồng thời, tối đa 10 phút sử dụng HTTPS mỗi phiên. Máy chủ chỉ giữ ảnh gần nhất trong RAM, không lưu disk hay Supabase; ảnh không được trả lại sau 10 giây và được xóa ở lần dọn dẹp tiếp theo. Chỉ sử dụng vật mẫu, không dùng hình trẻ em trong pilot.
+
+Nếu HTTPS có hình nhưng WebRTC không có, đường HTTP/Internet đã hoạt động; khả năng đường WebRTC P2P (ICE/NAT/firewall) chưa thông. Giải pháp video liên tục trên mạng khó là TURN đã cấu hình đúng, có thể phát sinh phí. V4.4 chưa cung cấp TURN relay. Không hứa WebRTC chắc chắn vượt được mọi firewall, vì nó vẫn thường dùng UDP.
+
+## 5. Các chức năng giải đấu hiện tại
+
+Bấm **Studio SRT / Giải đấu** để quay về `http://127.0.0.1:8790/`. Chọn Khởi động Studio nếu Agent đang dừng. Cấu hình V4.3, camera SRT/Larix, FFmpeg, ghi hình, gán bàn, điều khiển Agent và trang phụ huynh /watch được giữ nguyên theo luồng cũ. Phát Internet cho phụ huynh vẫn cần Cloudflare Stream. WebRTC mới chỉ cung cấp xem trước nội bộ độc lập; các camera WebRTC không tự xuất hiện trong Admin, không dùng được ghi hình/Cloudflare Stream của SRT. Chưa đồng bộ camera WebRTC với lịch thi đấu hoặc quyền xem phụ huynh.
+
+## 6. Bảo mật / chi phí / giới hạn
+
+- WebRTC: broker chỉ trao đổi thông tin signaling (SDP, có thể chứa metadata mạng). Media đi P2P bằng WebRTC được mã hóa, không tải video lên Render ở chế độ trực tiếp. STUN mặc định `stun.cloudflare.com:3478` hỗ trợ tìm đường truyền; không phải TURN.
+- QR chứa mã ngẫu nhiên, dùng một lần, có hạn; key chủ Studio không gửi cho điện thoại. Token không nằm trong URL request HTTP, fragment bị bỏ sau khi ghép. Đóng phiên thu hồi token; session tối đa 12 giờ và hết hạn nếu Studio mất heartbeat quá 2 phút. Không công khai WebRTC vào /watch.
+- Broker thử nghiệm tạo phiên không cần đăng nhập, có giới hạn 128 phiên đồng thời và 32 lượt tạo/phút toàn máy chủ. Đây là chống quá tải cơ bản, không phải bảo vệ hoàn chỉnh trước lạm dụng; cần bổ sung kiểm soát truy cập trước khi vận hành chính thức công khai. Không dùng với hình học viên thật trước kiểm thử bảo mật và sự đồng ý phù hợp.
+- Không cần thêm nhà cung cấp trả phí để thử chế độ P2P. Render miễn phí có thể ngủ, khởi động chậm, giới hạn băng thông hoặc khởi động lại. HTTPS dự phòng dùng băng thông Render; TURN, phát Internet hoặc tải cao có thể phát sinh chi phí.
+- Chưa kiểm thử iPhone/Android thật, Windows thật, HTTPS Render sản xuất hoặc 16 nguồn đồng thời. Chromium của môi trường kiểm thử bị quản trị viên chặn truy cập mạng/camera/WebRTC UDP. Các bài browser mock chỉ chứng minh giao diện, không chứng minh media P2P thật. Xem `V4.4-TEST-RESULTS.md`.

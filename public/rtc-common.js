@@ -1,0 +1,7 @@
+// Used by the camera page and the local Studio. Send SDP only after ICE gathering.
+export const delay=ms=>new Promise(r=>setTimeout(r,ms));
+export async function rpc(path,body){let r;try{r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',referrerPolicy:'strict-origin',signal:AbortSignal.timeout(30000)})}catch{throw Error('Không liên lạc được máy chủ. Kiểm tra Internet.')}let d;try{d=await r.json()}catch{throw Error('Máy chủ chưa sẵn sàng.')}if(!r.ok){const e=Error(d.error||'Kết nối lỗi');e.status=r.status;throw e}return d}
+export function gather(pc,ms=7000){return new Promise(resolve=>{if(pc.iceGatheringState==='complete')return resolve();const done=()=>{clearTimeout(timer);pc.removeEventListener('icegatheringstatechange',change);resolve()};const change=()=>{if(pc.iceGatheringState==='complete'||pc.signalingState==='closed')done()};const timer=setTimeout(done,ms);pc.addEventListener('icegatheringstatechange',change);change()})}
+export function sdp(pc){const d=pc.localDescription;if(!d||!d.sdp)throw Error('Không tạo được cấu hình WebRTC.');return {type:d.type,sdp:d.sdp}}
+export const config=iceServers=>({iceServers:Array.isArray(iceServers)?iceServers:[],iceCandidatePoolSize:0,bundlePolicy:'max-bundle'});
+export function newPeer(iceServers){if(!globalThis.RTCPeerConnection)throw Error('Trình duyệt không hỗ trợ WebRTC. Dùng Safari, Chrome hoặc Edge mới.');return new RTCPeerConnection(config(iceServers))}

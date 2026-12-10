@@ -1,17 +1,16 @@
-CVSG LIVE STUDIO V4.2 - SIMPLE STUDIO - PILOT
-============================================
-1. Dung Agent cu. Sao luu V3, giai nen ghi de. Giu .env va .git.
-2. npm ci, npm run build, npm test (18 tests tren Node 22 cua tac gia).
-3. Nhan dup CVSG-LIVE-STUDIO.vbs. Mac dinh Studio noi bo, KHONG can deploy.
-   Neu co ho so cu: Cai dat > Su dung Studio noi bo.
-4. Them CAM > quet QR > nhan cau hinh > mo Larix > bam phat.
-   Dien thoai va laptop cung Wi-Fi ky thuat. Chi thu vat mau.
-5. Lan sau mo Studio va bat Larix neu cung ho so, IP va khoa.
-6. Ket noi giai dau chi khi can: deploy web V4.2, bam Ket noi giai dau,
-   dang nhap Admin, chon su kien. Khong nhap khoa Agent.
-7. Dung Studio / Thoat truoc khi cap nhat. Khong chay Agent cu song song.
-8. Khong mo port ra Internet. Live LAN khong phai phat cho phu huynh.
-   Phat chinh thuc can Cloudflare Stream. Xem HUONG-DAN-GHI-DE.md.
-
-9. Trang nguoi xem: /watch (khong dang nhap). Admin > Chia se livestream.
-   Mac dinh khong cong khai. Chon quyen camera va tao link rieng neu can.
+CVSG LIVE STUDIO V4.4 - WEBRTC PILOT
+===================================
+1. Dung Studio cu. Sao luu V3, giai nen ghi de. Giu .env, .git, ban ghi.
+2. npm ci; npm run build; npm test (27/27 tren Node 22 cua tac gia).
+3. Push GitHub main, deploy Render V4.4. Kiem tra /api/health:
+   version 4.4.0, rtc true. WebRTC can HTTPS va Internet.
+4. Mo CVSG-LIVE-STUDIO.vbs hoac START-STUDIO.bat.
+   http://127.0.0.1:8790/webrtc
+5. Them CAM > quet QR > Safari/Chrome > Bat camera > Allow camera.
+   Giu trang dien thoai mo. Khong can Larix/SRT cho che do moi.
+6. Neu WebRTC khong co hinh: dung camera, chon HTTPS Anh du phong (1 FPS).
+   Anh JPEG qua Render, toi da 4 camera, 10 phut/phien. Khong phai video.
+7. Studio SRT / Giai dau van o http://127.0.0.1:8790/
+   Bam Khoi dong Studio neu can. Ghi hinh va phat Internet van theo SRT.
+8. WebRTC moi chi xem truoc noi bo. Chua test dien thoai/Windows/Render that.
+   Xem HUONG-DAN-GHI-DE.md va V4.4-TEST-RESULTS.md.

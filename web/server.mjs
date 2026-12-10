@@ -6,17 +6,18 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {SupabaseStore,MemoryStore} from './store.mjs';
 import {HttpError,fail,uuid,hash,token,newEvent,validate,projectParent,cleanStatus,actions,cameraSlot,validCamera} from './model.mjs';
 import {CloudStream} from './stream.mjs';
+import {createRtcBroker} from './rtc.mjs';
 import {LiveProbe} from './live-probe.mjs';
 import {cleanViewer,privateGrant,viewerProjection,adminViewer,digest} from './viewer.mjs';
 import QRCode from '../lan-pilot/vendor/QRCode/index.js';
 import QRErrorCorrectLevel from '../lan-pilot/vendor/QRCode/QRErrorCorrectLevel.js';
 const pub=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../public');
-const assets={'/':['index.html','text/html; charset=utf-8'],'/admin':['index.html','text/html; charset=utf-8'],'/watch':['watch.html','text/html; charset=utf-8'],'/watch-account':['index.html','text/html; charset=utf-8'],'/watch.js':['watch.js','text/javascript; charset=utf-8'],'/watch.css':['watch.css','text/css; charset=utf-8'],'/view-access':['view-access.html','text/html; charset=utf-8'],'/view-access.js':['view-access.js','text/javascript; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
+const assets={'/camera':['camera.html','text/html; charset=utf-8'],'/camera.js':['camera.js','text/javascript; charset=utf-8'],'/camera.css':['camera.css','text/css; charset=utf-8'],'/rtc-common.js':['rtc-common.js','text/javascript; charset=utf-8'],'/':['index.html','text/html; charset=utf-8'],'/admin':['index.html','text/html; charset=utf-8'],'/watch':['watch.html','text/html; charset=utf-8'],'/watch-account':['index.html','text/html; charset=utf-8'],'/watch.js':['watch.js','text/javascript; charset=utf-8'],'/watch.css':['watch.css','text/css; charset=utf-8'],'/view-access':['view-access.html','text/html; charset=utf-8'],'/view-access.js':['view-access.js','text/javascript; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
 const iso=()=>new Date().toISOString();const first=arr=>arr?.[0]??null;
 function cookie(req){return (req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('cvsg_session='))?.slice(13)||''}
 async function read(req,max=4*1024*1024){if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))fail(415,'JSON required');let n=0,parts=[];for await(const c of req){n+=c.length;if(n>max)fail(413,'Yêu cầu quá lớn');parts.push(c)}try{return JSON.parse(Buffer.concat(parts).toString('utf8')||'{}')}catch{fail(400,'JSON không hợp lệ')}}
 function qrSvg(v){const q=new QRCode(-1,QRErrorCorrectLevel.M);q.addData(v);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="white"/><path d="${d}" fill="#142b40"/></svg>`}
-export function createApp({store,demo=false,origin='',stream=new CloudStream(process.env,origin)}={}){
+export function createApp({store,demo=false,origin='',stream=new CloudStream(process.env,origin),rtc=createRtcBroker()}={}){
  const previews=new Map(),attempts=new Map(),pairLocks=new Set(),enrollLocks=new Set(),viewAttempts=new Map(),probe=new LiveProbe();let streamBusy=false;
  const json=(res,s,b,head={})=>{res.writeHead(s,{'Content-Type':'application/json; charset=utf-8',...head});res.end(JSON.stringify(b))};
  const safeEvent=e=>({...e,data:{...e.data,viewer:undefined}});
@@ -34,10 +35,12 @@ export function createApp({store,demo=false,origin='',stream=new CloudStream(pro
  const server=http.createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','strict-origin');res.setHeader('X-Frame-Options','DENY');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; media-src 'self' blob:; frame-src https://*.cloudflarestream.com; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
   try{const u=new URL(req.url,'http://localhost'),p=u.pathname,m=req.method;
+   if(m==='GET'&&p==='/camera'){res.setHeader('Permissions-Policy','camera=(self), microphone=(), geolocation=()');res.setHeader('Referrer-Policy','no-referrer');}
    if(m==='GET'&&assets[p]){const [f,ct]=assets[p];res.writeHead(200,{'Content-Type':ct});return res.end(fs.readFileSync(path.join(pub,f)))}
-   if(m==='GET'&&p==='/api/health')return json(res,200,{ok:true,version:'4.2.0',mode:demo?'demo':'supabase'});
-   if(m==='GET'&&p==='/api/config')return json(res,200,{demo,version:'4.2.0'});
+   if(m==='GET'&&p==='/api/health')return json(res,200,{ok:true,version:'4.4.0',rtc:true,mode:demo?'demo':'supabase'});
+   if(m==='GET'&&p==='/api/config')return json(res,200,{demo,version:'4.4.0'});
    if(!p.startsWith('/api/'))fail(404,'Không tìm thấy');
+   if(p==='/api/rtc'){if(m!=='POST')fail(405,'POST required');const expected=origin||(demo?'http://':'https://')+req.headers.host;if(req.headers.origin!==expected)fail(403,'Origin không hợp lệ.');return json(res,200,rtc.dispatch(await read(req,48000)))}
    const agentRoute=p.match(/^\/api\/agent\/([a-f0-9-]+)\/(sync|ack|preview|probe|studio|camera-add)$/i);
    if(agentRoute){if(m!=='POST')fail(405,'POST required');const [,id,op]=agentRoute,a=await agentAuth(req,id),e=await event(id),body=await read(req,op==='probe'?2200000:op==='preview'?180000:100000);
     // Studio capability: the existing event-scoped Agent key can only reserve a camera in its own group, during setup. No student data or credentials returned.
@@ -159,6 +162,6 @@ export function createApp({store,demo=false,origin='',stream=new CloudStream(pro
    fail(404,'Không tìm thấy thao tác.');
   }catch(err){if(!(err instanceof HttpError))console.error('Unexpected request error:',err?.name);if(!res.headersSent)json(res,err instanceof HttpError?err.status:500,{error:err instanceof HttpError?err.message:'Lỗi máy chủ. Kiểm tra nhật ký.'});else res.destroy()}
  });
- const timer=setInterval(()=>{probe.current();for(const [k,v] of previews)if(Date.now()-v.at>45000)previews.delete(k);for(const [k,v] of attempts)if(v.until<Date.now())attempts.delete(k);for(const [k,v] of viewAttempts)if(v.until<Date.now())viewAttempts.delete(k)},15000);timer.unref();server.on('close',()=>{clearInterval(timer);probe.clear()});return server;
+ const timer=setInterval(()=>{probe.current();rtc.prune?.();for(const [k,v] of previews)if(Date.now()-v.at>45000)previews.delete(k);for(const [k,v] of attempts)if(v.until<Date.now())attempts.delete(k);for(const [k,v] of viewAttempts)if(v.until<Date.now())viewAttempts.delete(k)},15000);timer.unref();server.on('close',()=>{clearInterval(timer);probe.clear();rtc.clear?.()});return server;
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const demo=process.argv.includes('--demo');if(demo&&(process.env.RENDER||process.env.NODE_ENV==='production')){console.error('Demo not allowed on Render/production');process.exit(1)}const store=demo?new MemoryStore():new SupabaseStore(process.env);const port=Number(process.env.PORT||10000);const origin=process.env.APP_ORIGIN||'';const app=createApp({store,demo,origin});app.listen(port,demo?'127.0.0.1':'0.0.0.0',()=>{console.log(`CVSG Live V4.2 ${demo?'LOCAL DEMO':'SUPABASE'} port ${port}`);if(demo)console.log(`http://127.0.0.1:${port}\nadmin@example.test / parent@example.test / operator@example.test\nDemo password: ${store.password}`)});}
+if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const demo=process.argv.includes('--demo');if(demo&&(process.env.RENDER||process.env.NODE_ENV==='production')){console.error('Demo not allowed on Render/production');process.exit(1)}const store=demo?new MemoryStore():new SupabaseStore(process.env);const port=Number(process.env.PORT||10000);const origin=process.env.APP_ORIGIN||'';const app=createApp({store,demo,origin});app.listen(port,demo?'127.0.0.1':'0.0.0.0',()=>{console.log(`CVSG Live V4.4 ${demo?'LOCAL DEMO':'SUPABASE'} port ${port}`);if(demo)console.log(`http://127.0.0.1:${port}\nadmin@example.test / parent@example.test / operator@example.test\nDemo password: ${store.password}`)});}
